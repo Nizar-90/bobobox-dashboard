@@ -1,0 +1,54 @@
+# docker-compose.yml
+
+version: '3.8'
+
+services:
+  # Service untuk Database PostgreSQL
+  db:
+    image: postgres:14-alpine
+    container_name: bobobox_db
+    restart: always
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=bobobox
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Service untuk Backend (Fastify)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: bobobox_backend
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - '3001:3001' # Port host:port container
+    volumes:
+      - ./backend:/app # Sinkronisasi kode untuk development
+      - /app/node_modules
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/bobobox
+
+  # Service untuk Frontend (Next.js)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: bobobox_frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - '3000:3000'
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+
+volumes:
+  postgres_data:
