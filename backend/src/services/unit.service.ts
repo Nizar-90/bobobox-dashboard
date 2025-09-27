@@ -8,17 +8,19 @@ export interface CreateUnitPayload {
 }
 
 export const findAllUnits = async (status?: UnitStatus, type?: UnitType) => {
+    const whereClause: { status?: UnitStatus; type?: UnitType } = {};
+
     if (status) {
-        return prisma.unit.findMany({
-            where: { status: status },
-        });
+        whereClause.status = status;
     }
-    else if (type) {
-        return prisma.unit.findMany({
-            where: { type: type },
-        });
+
+    if (type) {
+        whereClause.type = type;
     }
-    return prisma.unit.findMany();
+
+    return prisma.unit.findMany({
+        where: whereClause,
+    });
 };
 
 export const findUnitById = async (id: string) => {

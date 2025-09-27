@@ -2,8 +2,18 @@ import { Unit, UnitType, UnitStatus } from "@/types"; // Menggunakan alias '@' y
 
 const API_BASE_URL = 'http://localhost:3001/api';
 
-export const getUnits = async (): Promise<Unit[]> => {
-    const response = await fetch(`${API_BASE_URL}/units`);
+export const getUnits = async (filters: { status?: UnitStatus | 'ALL'; type?: UnitType | 'ALL' }): Promise<Unit[]> => {
+    const params = new URLSearchParams();
+
+    if (filters.status && filters.status !== 'ALL') {
+        params.append('status', filters.status);
+    }
+    if (filters.type && filters.type !== 'ALL') {
+        params.append('type', filters.type);
+    }
+
+    const response = await fetch(`${API_BASE_URL}/units?${params.toString()}`);
+
     if (!response.ok) {
         throw new Error('Failed to fetch units');
     }
