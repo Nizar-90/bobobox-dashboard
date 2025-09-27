@@ -5,6 +5,8 @@ import StatusUpdater from "@/components/StatusUpdater";
 import { getUnits } from "@/lib/api";
 import { Unit, UnitStatus, UnitType } from "@/types";
 import { useCallback, useEffect, useState } from "react";
+import StatusBadge from "@/components/StatusBadge";
+import styles from './page.module.css';
 
 export default function HomePage() {
   const [units, setUnits] = useState<Unit[]>([]);
@@ -36,73 +38,78 @@ export default function HomePage() {
   return (
     <main style={{ maxWidth: '800px', margin: '2rem auto', padding: '1rem' }}>
       <h1>Unit Management Dashboard</h1>
-      <AddUnitForm onUnitAdded={fetchUnits} />
-      <hr style={{ margin: '2rem 0' }}/>
+
+      <div className={styles.form}>
+        <AddUnitForm onUnitAdded={fetchUnits} />
+      </div>
 
       {/* Bagian Filter */}
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-        <div>
-          <label htmlFor="status-filter">Filter by Status: </label>
-          <select 
-            id="status-filter" 
-            value={statusFilter} 
-            onChange={(e) => setStatusFilter(e.target.value as UnitStatus | 'ALL')}
-          >
-            <option value="ALL">All</option>
-            <option value="AVAILABLE">Available</option>
-            <option value="OCCUPIED">Occupied</option>
-            <option value="CLEANING_IN_PROGRESS">Cleaning In Progress</option>
-            <option value="MAINTENANCE_NEEDED">Maintenance Needed</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="type-filter">Filter by Type: </label>
-          <select 
-            id="type-filter"
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value as UnitType | 'ALL')}
-          >
-            <option value="ALL">All</option>
-            <option value="CAPSULE">Capsule</option>
-            <option value="CABIN">Cabin</option>
-          </select>
-        </div>
+      <div className={styles.filters}>
+        {/* <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}> */}
+          <div>
+            <label htmlFor="type-filter">Filter by Type: </label>
+            <select 
+              id="type-filter"
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value as UnitType | 'ALL')}
+            >
+              <option value="ALL">All</option>
+              <option value="CAPSULE">Capsule</option>
+              <option value="CABIN">Cabin</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="status-filter">Filter by Status: </label>
+            <select 
+              id="status-filter" 
+              value={statusFilter} 
+              onChange={(e) => setStatusFilter(e.target.value as UnitStatus | 'ALL')}
+            >
+              <option value="ALL">All</option>
+              <option value="AVAILABLE">Available</option>
+              <option value="OCCUPIED">Occupied</option>
+              <option value="CLEANING_IN_PROGRESS">Cleaning In Progress</option>
+              <option value="MAINTENANCE_NEEDED">Maintenance Needed</option>
+            </select>
+          </div>
+        {/* </div> */}
       </div>
 
       <h2>Existing Units</h2>
-      {/* ... sisa dari JSX (tabel, loading, error) biarkan sama seperti sebelumnya ... */}
       {loading && <p>Loading units...</p>}
       {error && <p style={{ color: 'red' }}>{error}</p>}
       {!loading && !error && (
         units.length === 0 ? (
           <p>No units found with the current filters.</p>
         ) : (
-          <table border={1} style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Type</th>
-                <th>Status</th>
-                <th>Update Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {units.map((unit) => (
-                <tr key={unit.id}>
-                  <td>{unit.name}</td>
-                  <td>{unit.type}</td>
-                  <td>{unit.status}</td>
-                  <td>
-                    <StatusUpdater
-                      unitId={unit.id}
-                      currentStatus={unit.status}
-                      onStatusUpdated={fetchUnits}
-                    />
-                  </td>
+          <div className={styles.tableWrapper}> 
+            <table className={styles.unitTable}>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Update Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {units.map((unit) => (
+                  <tr key={unit.id}>
+                    <td>{unit.name}</td>
+                    <td>{unit.type}</td>
+                    <td><StatusBadge status={unit.status} /></td>
+                    <td>
+                      <StatusUpdater
+                        unitId={unit.id}
+                        currentStatus={unit.status}
+                        onStatusUpdated={fetchUnits}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )
       )}
     </main>

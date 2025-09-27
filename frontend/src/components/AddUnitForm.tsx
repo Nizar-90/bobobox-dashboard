@@ -4,6 +4,7 @@
 import { createUnit } from '@/lib/api';
 import { UnitType } from '@/types';
 import { useState, FormEvent } from 'react';
+import styles from '@/app/page.module.css';
 
 interface AddUnitFormProps {
   onUnitAdded: () => void;
@@ -40,7 +41,7 @@ export default function AddUnitForm({ onUnitAdded }: AddUnitFormProps) {
     };
 
     return (
-        <form onSubmit={handleSubmit} style={{ marginBottom: '2rem' }}>
+        <form onSubmit={handleSubmit} className={styles.form}>
         <h2>Add New Unit</h2>
         {error && <p style={{ color: 'red' }}>{error}</p>}
         <div style={{ marginBottom: '1rem' }}>
