@@ -53,3 +53,11 @@ export const updateUnitStatus = async (id: string, status: UnitStatus): Promise<
     }
     return response.json();
 };
+
+export const getUnitById = async (id: string): Promise<Unit> => {
+    const response = await fetch(`${API_BASE_URL}/units/${id}`);
+    if (!response.ok) {
+        throw new Error('Failed to fetch unit details');
+    }
+    return response.json();
+};

@@ -7,15 +7,25 @@ import { Unit, UnitStatus, UnitType } from "@/types";
 import { useCallback, useEffect, useState } from "react";
 import StatusBadge from "@/components/StatusBadge";
 import styles from './page.module.css';
+import UnitDetailModal from '@/components/UnitDetailModal';
 
 export default function HomePage() {
   const [units, setUnits] = useState<Unit[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
 
-  // State baru untuk filter
+  // State untuk filter
   const [statusFilter, setStatusFilter] = useState<UnitStatus | 'ALL'>('ALL');
   const [typeFilter, setTypeFilter] = useState<UnitType | 'ALL'>('ALL');
+
+  const handleViewDetails = (unitId: string) => {
+    setSelectedUnitId(unitId);
+  };
+
+    const handleCloseModal = () => {
+    setSelectedUnitId(null);
+  };
 
   const fetchUnits = useCallback(async () => {
     try {
@@ -95,14 +105,25 @@ export default function HomePage() {
               <tbody>
                 {units.map((unit) => (
                   <tr key={unit.id}>
-                    <td>{unit.name}</td>
+                    <td><button 
+                    onClick={() => handleViewDetails(unit.id)}
+                    style={{ background: 'none', border: 'none', color: '#0056b3', fontWeight: 600, cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
+                  >
+                    {unit.name}
+                  </button></td>
                     <td>{unit.type}</td>
                     <td><StatusBadge status={unit.status} /></td>
                     <td>
                       <StatusUpdater
                         unitId={unit.id}
                         currentStatus={unit.status}
-                        onStatusUpdated={fetchUnits}
+                        onStatusUpdated={() => {
+                          fetchUnits();
+                          // Jika modal yang sedang terbuka adalah unit yang diupdate, tutup modalnya
+                          if (selectedUnitId === unit.id) {
+                            handleCloseModal();
+                          }
+                        }}
                       />
                     </td>
                   </tr>
@@ -111,6 +132,9 @@ export default function HomePage() {
             </table>
           </div>
         )
+      )}
+      {selectedUnitId && (
+        <UnitDetailModal unitId={selectedUnitId} onClose={handleCloseModal} />
       )}
     </main>
   );
