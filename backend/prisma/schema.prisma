@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL") // Mengambil URL dari file .env
+}
+
+// Enum untuk tipe Unit
+enum UnitType {
+  CAPSULE
+  CABIN
+}
+
+// Enum untuk status Unit
+enum UnitStatus {
+  AVAILABLE
+  OCCUPIED
+  CLEANING_IN_PROGRESS
+  MAINTENANCE_NEEDED
+}
+
+// Model untuk tabel Unit kita
+model Unit {
+  id          String     @id @default(cuid()) // ID unik, dibuat otomatis
+  type        UnitType   // Menggunakan enum UnitType
+  name        String
+  status      UnitStatus @default(AVAILABLE) // Default status adalah AVAILABLE
+  createdAt   DateTime   @default(now()) // Dibuat otomatis saat data pertama kali masuk
+  lastUpdated DateTime   @updatedAt // Diupdate otomatis setiap ada perubahan
+}
