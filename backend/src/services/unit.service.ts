@@ -7,10 +7,15 @@ export interface CreateUnitPayload {
     type: UnitType; // Menggunakan enum dari Prisma untuk type safety
 }
 
-export const findAllUnits = async (status?: UnitStatus) => {
+export const findAllUnits = async (status?: UnitStatus, type?: UnitType) => {
     if (status) {
         return prisma.unit.findMany({
             where: { status: status },
+        });
+    }
+    else if (type) {
+        return prisma.unit.findMany({
+            where: { type: type },
         });
     }
     return prisma.unit.findMany();

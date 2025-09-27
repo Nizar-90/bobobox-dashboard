@@ -1,12 +1,12 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { createUnit, findAllUnits, updateUnitStatus, findUnitById  } from '../services/unit.service';
-import { UnitStatus } from '@prisma/client';
+import { UnitStatus, UnitType } from '@prisma/client';
 
 async function unitRoutes(server: FastifyInstance) {
   // Route untuk mengambil semua unit (dengan filter status)
   server.get('/', async (request: FastifyRequest, reply: FastifyReply) => {
-    const query = request.query as { status?: UnitStatus };
-    const units = await findAllUnits(query.status);
+    const query = request.query as { status?: UnitStatus, type?: UnitType };
+    const units = await findAllUnits(query.status, query.type); // Likely error source
     return units;
   });
 
