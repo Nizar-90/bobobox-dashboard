@@ -1,5 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { createUnit, findAllUnits } from '../services/unit.service';
+import { createUnit, findAllUnits, updateUnitStatus  } from '../services/unit.service';
 import { UnitStatus } from '@prisma/client';
 
 async function unitRoutes(server: FastifyInstance) {
@@ -12,10 +12,24 @@ async function unitRoutes(server: FastifyInstance) {
 
   // Route untuk membuat unit baru
   server.post('/', async (request: FastifyRequest, reply: FastifyReply) => {
-    // Seharusnya ada validasi di sini, tapi kita sederhanakan dulu
+    // Seharusnya ada validasi di sini, tapi sederhanakan dulu
     const newUnit = await createUnit(request.body as any);
     reply.code(201); // 201 Created
     return newUnit;
+  });
+
+  server.put('/:id', async (request: FastifyRequest, reply: FastifyReply) => {
+    const params = request.params as { id: string };
+    const body = request.body as { status: UnitStatus };
+
+    try {
+      const updatedUnit = await updateUnitStatus(params.id, body.status);
+      return updatedUnit;
+    } catch (err: any) {
+      // Kirim error ke client
+      const statusCode = err.statusCode || 500;
+      reply.code(statusCode).send({ error: err.message });
+    }
   });
 }
 

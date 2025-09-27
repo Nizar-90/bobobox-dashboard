@@ -25,3 +25,28 @@ export const createUnit = async (payload: CreateUnitPayload) => {
         },
     });
 };
+
+export const updateUnitStatus = async (id: string, status: UnitStatus) => {
+  // 1. Ambil status unit saat ini dari database
+  const currentUnit = await prisma.unit.findUnique({
+    where: { id: id },
+  });
+
+  if (!currentUnit) {
+    throw new Error('Unit not found'); // Atau handle error dengan cara lain
+  }
+
+  // 2. Terapkan ATURAN BISNIS INTI
+  if (currentUnit.status === 'OCCUPIED' && status === 'AVAILABLE') {
+    // Jika aturan dilanggar, lemparkan error spesifik
+    const err = new Error('Unit cannot be changed from OCCUPIED to AVAILABLE directly.');
+    (err as any).statusCode = 400; // Tambahkan status code untuk ditangkap di route
+    throw err;
+  }
+
+  // 3. Jika valid, update status di database
+  return prisma.unit.update({
+    where: { id: id },
+    data: { status: status },
+  });
+};
