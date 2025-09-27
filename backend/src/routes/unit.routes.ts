@@ -1,5 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { createUnit, findAllUnits, updateUnitStatus  } from '../services/unit.service';
+import { createUnit, findAllUnits, updateUnitStatus, findUnitById  } from '../services/unit.service';
 import { UnitStatus } from '@prisma/client';
 
 async function unitRoutes(server: FastifyInstance) {
@@ -8,6 +8,17 @@ async function unitRoutes(server: FastifyInstance) {
     const query = request.query as { status?: UnitStatus };
     const units = await findAllUnits(query.status);
     return units;
+  });
+
+  server.get('/:id', async (request: FastifyRequest, reply: FastifyReply) => {
+    const params = request.params as { id: string };
+    try {
+      const unit = await findUnitById(params.id);
+      return unit;
+    } catch (err: any) {
+      const statusCode = err.statusCode || 500;
+      reply.code(statusCode).send({ error: err.message });
+    }
   });
 
   // Route untuk membuat unit baru

@@ -1,6 +1,7 @@
 'use client';
 
 import AddUnitForm from "@/components/AddUnitForm";
+import StatusUpdater from "@/components/StatusUpdater";
 import { getUnits } from "@/lib/api";
 import { Unit } from "@/types";
 import { useCallback, useEffect, useState } from "react";
@@ -45,6 +46,7 @@ export default function HomePage() {
                 <th>Name</th>
                 <th>Type</th>
                 <th>Status</th>
+                <th>Update Status</th>
               </tr>
             </thead>
             <tbody>
@@ -53,6 +55,11 @@ export default function HomePage() {
                   <td>{unit.name}</td>
                   <td>{unit.type}</td>
                   <td>{unit.status}</td>
+                  <td><StatusUpdater
+                  unitId={unit.id}
+                  currentStatus={unit.status}
+                  onStatusUpdated={fetchUnits}
+                /></td>
                 </tr>
               ))}
             </tbody>

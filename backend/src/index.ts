@@ -8,6 +8,7 @@ const server = Fastify({
 
 server.register(cors, {
   origin: "http://localhost:3000",
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
 });
 
 // Route sederhana untuk cek server status

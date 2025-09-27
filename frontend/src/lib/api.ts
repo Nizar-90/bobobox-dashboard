@@ -1,4 +1,4 @@
-import { Unit, UnitType } from "@/types"; // Menggunakan alias '@' yang dibuat Next.js
+import { Unit, UnitType, UnitStatus } from "@/types"; // Menggunakan alias '@' yang dibuat Next.js
 
 const API_BASE_URL = 'http://localhost:3001/api';
 
@@ -23,6 +23,23 @@ export const createUnit = async (
 
     if (!response.ok) {
         throw new Error('Failed to create unit');
+    }
+    return response.json();
+};
+
+export const updateUnitStatus = async (id: string, status: UnitStatus): Promise<Unit> => {
+    const response = await fetch(`${API_BASE_URL}/units/${id}`, {
+        method: 'PUT',
+        headers: {
+        'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status }),
+    });
+
+    if (!response.ok) {
+        // Jika error, coba baca pesan error dari backend
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to update status');
     }
     return response.json();
 };

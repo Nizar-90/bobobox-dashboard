@@ -16,6 +16,19 @@ export const findAllUnits = async (status?: UnitStatus) => {
     return prisma.unit.findMany();
 };
 
+export const findUnitById = async (id: string) => {
+    const unit = await prisma.unit.findUnique({
+        where: { id: id },
+    });
+
+    if (!unit) {
+        const err = new Error('Unit with that ID not found');
+        (err as any).statusCode = 404; // 404 Not Found
+        throw err;
+    }
+    return unit;
+};
+
 export const createUnit = async (payload: CreateUnitPayload) => {
     return prisma.unit.create({
         data: {
