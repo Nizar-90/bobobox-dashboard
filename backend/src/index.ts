@@ -1,8 +1,13 @@
 import Fastify from 'fastify';
+import cors from '@fastify/cors';
 import unitRoutes from './routes/unit.routes';
 
 const server = Fastify({
   logger: true,
+});
+
+server.register(cors, {
+  origin: "http://localhost:3000",
 });
 
 // Route sederhana untuk cek server status
