@@ -1,23 +1,25 @@
 import Fastify from 'fastify';
+import unitRoutes from './routes/unit.routes';
 
 const server = Fastify({
-    logger: true,
+  logger: true,
 });
 
-// Deklarasi route
-server.get('/', async (request, reply) => {
-    return { hello: 'world' };
+// Route sederhana untuk cek server status
+server.get('/health', async (request, reply) => {
+  return { status: 'ok' };
 });
 
-// Jalankan server
+// Daftarkan semua route unit di bawah prefix /api/units
+server.register(unitRoutes, { prefix: '/api/units' });
+
 const start = async () => {
-    try {
-        await server.listen({ port: 3001, host: '0.0.0.0' });
-        console.log('Server listening on http://localhost:3001');
-    } catch (err) {
-        server.log.error(err);
-        process.exit(1);
-    }
-    };
+  try {
+    await server.listen({ port: 3001, host: '0.0.0.0' });
+  } catch (err) {
+    server.log.error(err);
+    process.exit(1);
+  }
+};
 
 start();
