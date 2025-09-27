@@ -15,6 +15,7 @@ export default function UnitDetailModal({ unitId, onClose }: UnitDetailModalProp
   const [unit, setUnit] = useState<Unit | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [formattedDates, setFormattedDates] = useState({ createdAt: '', lastUpdated: '' });
 
   useEffect(() => {
     const fetchUnit = async () => {
@@ -22,6 +23,10 @@ export default function UnitDetailModal({ unitId, onClose }: UnitDetailModalProp
         setLoading(true);
         const data = await getUnitById(unitId);
         setUnit(data);
+        setFormattedDates({
+            createdAt: new Date(data.createdAt).toLocaleString(),
+            lastUpdated: new Date(data.lastUpdated).toLocaleString()
+        });
       } catch (err) {
         setError('Could not find unit.');
       } finally {
@@ -53,10 +58,10 @@ export default function UnitDetailModal({ unitId, onClose }: UnitDetailModalProp
                 <span className={styles.label}>Status:</span> <StatusBadge status={unit.status} />
             </div>
             <div className={styles.item}>
-                <span className={styles.label}>Created At:</span> {new Date(unit.createdAt).toLocaleString()}
+                <span className={styles.label}>Created At:</span> {formattedDates.createdAt}
             </div>
             <div className={styles.item}>
-                <span className={styles.label}>Last Updated:</span> {new Date(unit.lastUpdated).toLocaleString()}
+                <span className={styles.label}>Last Updated:</span> {formattedDates.lastUpdated}
             </div>
           </>
         )}
